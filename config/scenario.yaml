@@ -1,0 +1,89 @@
+metadata:
+  name: Hyderabad baseline community
+  description: Seeded 10-household scenario for a single replayable summer day.
+  status: simulation_assumption
+  source: NeighborGrid project plan
+
+location:
+  city: Hyderabad
+  latitude_deg: 17.4
+  longitude_deg: 78.5
+  timezone: Asia/Kolkata
+
+clock:
+  replay_date: "2026-05-15"
+  interval_minutes: 15
+  intervals_per_day: 96
+seed: 20261210
+
+households:
+  - id: H01
+    bus: BUS_H01
+    monthly_units_kwh: 140
+    pv_capacity_kw: 1.5
+    battery_capacity_kwh: 0.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 4.20, min_sell_inr_per_kwh: 2.57}
+  - id: H02
+    bus: BUS_H02
+    monthly_units_kwh: 180
+    pv_capacity_kw: 2.0
+    battery_capacity_kwh: 0.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 4.60, min_sell_inr_per_kwh: 2.57}
+  - id: H03
+    bus: BUS_H03
+    monthly_units_kwh: 230
+    pv_capacity_kw: 3.0
+    battery_capacity_kwh: 4.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 6.20, min_sell_inr_per_kwh: 2.57}
+  - id: H04
+    bus: BUS_H04
+    monthly_units_kwh: 260
+    pv_capacity_kw: 0.0
+    battery_capacity_kwh: 0.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 6.40, min_sell_inr_per_kwh: 2.57}
+  - id: H05
+    bus: BUS_H05
+    monthly_units_kwh: 315
+    pv_capacity_kw: 4.0
+    battery_capacity_kwh: 5.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 7.60, min_sell_inr_per_kwh: 2.57}
+  - id: H06
+    bus: BUS_H06
+    monthly_units_kwh: 360
+    pv_capacity_kw: 0.0
+    battery_capacity_kwh: 0.0
+    meter_type: gross_metering
+    constraints: {max_buy_inr_per_kwh: 7.80, min_sell_inr_per_kwh: 2.57}
+  - id: H07
+    bus: BUS_H07
+    monthly_units_kwh: 420
+    pv_capacity_kw: 5.0
+    battery_capacity_kwh: 7.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 8.00, min_sell_inr_per_kwh: 2.57}
+  - id: H08
+    bus: BUS_H08
+    monthly_units_kwh: 510
+    pv_capacity_kw: 0.0
+    battery_capacity_kwh: 0.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 8.20, min_sell_inr_per_kwh: 2.57}
+  - id: H09
+    bus: BUS_H09
+    monthly_units_kwh: 620
+    pv_capacity_kw: 6.0
+    battery_capacity_kwh: 10.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 8.50, min_sell_inr_per_kwh: 2.57}
+  - id: H10
+    bus: BUS_H10
+    monthly_units_kwh: 780
+    pv_capacity_kw: 0.0
+    battery_capacity_kwh: 0.0
+    meter_type: net_metering
+    constraints: {max_buy_inr_per_kwh: 8.70, min_sell_inr_per_kwh: 2.57}

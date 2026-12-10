@@ -1,0 +1,62 @@
+# All rates are INR_PER_KWH unless otherwise noted.
+# Planner figures require primary-source verification before external or regulatory use.
+metadata:
+  jurisdiction: Telangana
+  tariff_name: Domestic electricity tariff
+  effective_period: FY 2026-27
+  status: regulatory
+  source: TGERC LT-I Domestic schedule, FY 2026-27 (planner transcription; verify against primary order)
+
+currency: INR
+energy_unit: kWh
+power_unit: kW
+
+surplus_export:
+  rate_inr_per_kwh: 2.57
+  status: regulatory
+  source: TGERC Rooftop Solar Regulation 1 of 2025 (planner transcription; verify against primary order)
+  effective_period: FY 2026-27
+
+domestic_slabs:
+  - upper_units: 100
+    bands:
+      - units: 50
+        rate_inr_per_kwh: 1.95
+      - units: 50
+        rate_inr_per_kwh: 3.10
+  - upper_units: 200
+    bands:
+      - units: 100
+        rate_inr_per_kwh: 3.40
+      - units: 100
+        rate_inr_per_kwh: 4.80
+  - upper_units: null
+    bands:
+      - units: 200
+        rate_inr_per_kwh: 5.10
+      - units: 100
+        rate_inr_per_kwh: 7.70
+      - units: 400
+        rate_inr_per_kwh: 9.00
+      - units: null
+        rate_inr_per_kwh: 10.00
+
+fixed_charge:
+  rate_inr_per_kw_month: 10.00
+  status: regulatory
+  source: TGERC FY 2026-27 planner reference; verify applicability before billing use
+  effective_period: FY 2026-27
+
+electricity_duty:
+  rate_inr_per_kwh: 0.06
+  status: regulatory
+  source: TGERC FY 2026-27 planner reference; verify applicability before billing use
+  effective_period: FY 2026-27
+
+time_of_day:
+  - name: peak
+    local_time_ranges: ["06:00-10:00", "18:00-22:00"]
+    adjustment_inr_per_kwh: 1.50
+  - name: solar_hours
+    local_time_ranges: ["10:00-18:00"]
+    adjustment_inr_per_kwh: -0.50

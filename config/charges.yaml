@@ -1,0 +1,34 @@
+# These are simulation assumptions modelled on non-Telangana pilot frameworks.
+# They must never be presented as Telangana P2P regulations.
+metadata:
+  jurisdiction: Telangana simulation using external pilot-framework assumptions
+  status: simulation_assumption
+  legal_disclaimer: Telangana does not currently have a P2P energy trading framework. Values below model Delhi, Uttar Pradesh, and Karnataka pilot-framework concepts for simulation only.
+
+wheeling_charge:
+  rate_inr_per_kwh: 1.01
+  status: simulation_assumption
+  source: UPERC/DERC pilot references, planner transcription
+  effective_period: 2026 simulation assumption
+
+platform_transaction_fee:
+  rate_inr_per_kwh: 0.42
+  allocation:
+    buyer_fraction: 0.50
+    seller_fraction: 0.50
+  status: simulation_assumption
+  source: DERC/UPERC pilot references, planner transcription; stated inclusive of GST
+  effective_period: 2026 simulation assumption
+
+daily_trade_cap:
+  fraction_of_installed_capacity_cuf: 0.20
+  status: simulation_assumption
+  source: Karnataka, Uttar Pradesh, and Delhi pilot-framework references, planner transcription
+  effective_period: 2026 simulation assumption
+
+surcharge_treatment:
+  additional_surcharge_inr_per_kwh_each_side: 0.21
+  cross_subsidy_surcharge: waived
+  status: simulation_assumption
+  source: UPERC pilot reference, planner transcription
+  effective_period: 2026 simulation assumption
