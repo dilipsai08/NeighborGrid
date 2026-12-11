@@ -15,6 +15,9 @@ env/
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+secrets.*
 
 # Testing & tooling
 .pytest_cache/

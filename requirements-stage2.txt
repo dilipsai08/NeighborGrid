@@ -1,0 +1,5 @@
+-r requirements-stage1.txt
+numpy>=1.26.0
+pandas>=2.2.0
+pvlib>=0.11.0
+pandapower>=2.14.0

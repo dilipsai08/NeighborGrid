@@ -3,6 +3,7 @@ metadata:
   description: Seeded 10-household scenario for a single replayable summer day.
   status: simulation_assumption
   source: NeighborGrid project plan
+  legal_disclaimer: Simulated Hyderabad community scenario for research and demonstration only; not operational utility data.
 
 location:
   city: Hyderabad
