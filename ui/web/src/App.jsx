@@ -61,6 +61,26 @@ export default function App() {
       .catch((err) => setApiError(err.message));
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    setSimLoading(true);
+    setSimError('');
+    api
+      .simulate(weather)
+      .then((data) => {
+        if (!cancelled) setSimData(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setSimError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setSimLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [weather]);
+
   async function handleRunSimulation() {
     setSimLoading(true);
     setSimError('');

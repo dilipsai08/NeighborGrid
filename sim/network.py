@@ -71,6 +71,7 @@ def check_grid(
     v_min_pu: float = DEFAULT_V_MIN_PU,
     v_max_pu: float = DEFAULT_V_MAX_PU,
     max_loading_percent: float = DEFAULT_MAX_LOADING_PERCENT,
+    network_bundle: tuple[Any, dict[str, int], dict[str, int]] | None = None,
 ) -> GridCheck:
     """Run AC load flow for one 15-minute interval and return GridCheck.
 
@@ -78,8 +79,12 @@ def check_grid(
         net_load_kw: Mapping of household_id -> net load in kW (load_kw - pv_kw).
                      Positive means net import; negative means net solar export.
         households: Household definitions from scenario.yaml.
+        network_bundle: Optional pre-built `(net, bus_map, load_idx_map)` to reuse across intervals.
     """
-    net, bus_map, load_idx_map = build_cigre_lv_network(households)
+    if network_bundle is not None:
+        net, bus_map, load_idx_map = network_bundle
+    else:
+        net, bus_map, load_idx_map = build_cigre_lv_network(households)
     bus_to_hid = {bus_idx: hid for hid, bus_idx in bus_map.items()}
 
     for hid, load_idx in load_idx_map.items():

@@ -10,6 +10,7 @@ from sim.network import (
     DEFAULT_MAX_LOADING_PERCENT,
     DEFAULT_V_MAX_PU,
     DEFAULT_V_MIN_PU,
+    build_cigre_lv_network,
     check_grid,
 )
 
@@ -58,6 +59,8 @@ class GridGuardian:
         self.max_loading_percent = max_loading_percent
         self.curtail_fraction = curtail_fraction
         self._checker: GridChecker = checker if checker is not None else check_grid
+        self._uses_default_checker = checker is None
+        self._network_bundle = build_cigre_lv_network(households) if self._uses_default_checker else None
 
     def evaluate(
         self,
@@ -69,12 +72,18 @@ class GridGuardian:
         if not 0 <= iteration <= 2:
             raise ValueError("iteration must be in 0..2")
 
+        kwargs: dict[str, Any] = {
+            "v_min_pu": self.v_min_pu,
+            "v_max_pu": self.v_max_pu,
+            "max_loading_percent": self.max_loading_percent,
+        }
+        if self._uses_default_checker and self._network_bundle is not None:
+            kwargs["network_bundle"] = self._network_bundle
+
         grid_check = self._checker(
             net_load_kw,
             self.households,
-            v_min_pu=self.v_min_pu,
-            v_max_pu=self.v_max_pu,
-            max_loading_percent=self.max_loading_percent,
+            **kwargs,
         )
 
         if grid_check.ok:
