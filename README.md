@@ -40,8 +40,8 @@ NeighborGrid decomposes marketplace governance into four distinct agent responsi
 
 | Agent | Module | Instances | Role & Responsibility |
 | :--- | :--- | :---: | :--- |
-| **Policy & Tariff Agent** | `agents/policy_rag.py` | 1 | Validates YAML-backed domestic slabs, Time-of-Day (ToD) adjustments, surplus export floor, wheeling/platform charges, and daily CUF trade caps. *(Extensible with citation-backed RAG over TGERC/DERC/UPERC/KERC PDFs, cross-checked against YAML.)* |
-| **Household Agent** | `agents/household.py` | 1 per home (8–20) | A unified class operating dynamically in **buyer**, **seller**, or **idle** mode from each interval's net energy (`load_kw - pv_kw`). Enforces slab-aware ceilings, owner constraints, and remaining daily seller caps. |
+| **Policy & Tariff Agent** | `agents/policy_rag.py` | 1 | Validates YAML-backed domestic slabs, ToD adjustments, surplus export floor, wheeling/platform charges, and daily CUF trade caps. Exposes `answer_policy_question()`, backed by a self-correcting Agentic RAG pipeline (`rag/`) with deterministic YAML figure validation. |
+| **Household Agent** | `agents/household.py` | 1 per home (8–20) | A unified class operating dynamically in **buyer**, **seller**, or **idle** mode from each interval's net energy (`load_kw - pv_kw`). Includes `parse_owner_preferences()` for setup/override conversion of natural-language limits into structured `HouseholdConstraints`. |
 | **Market Operator** | `agents/operator.py` | 1 | Collects bids and asks, applies remaining daily seller caps, clears the double auction (`market/double_auction.py`) at midpoint pay-as-matched prices, and writes **only Guardian-approved trades** to the SQLite ledger. |
 | **Grid Guardian** | `agents/guardian.py` | 1 | Maps community net injections onto a `pandapower` CIGRE LV feeder (`sim/network.py`), runs AC load flow, checks bus voltage (`0.95–1.05 pu`) and line/transformer loading (`≤100%`), and triggers curtailment/rejection on violation. |
 
@@ -66,23 +66,45 @@ The capped re-clear loop (`iteration ∈ {0, 1, 2}`) prevents unbounded oscillat
 
 ---
 
+## Self-Correcting Agentic RAG Pipeline (`rag/`)
+
+At the policy knowledge edge, NeighborGrid implements a bounded, self-correcting Agentic RAG graph (powered by `LangGraph` when installed, with a pure-Python fallback of the same node graph):
+
+```text
+Question → Plan Query → Retrieve (data/) → Grade Relevance
+                                               ├── Weak (attempt ≤ 2) → Rewrite Query → Retrieve
+                                               └── Strong             → Synthesize (with citations)
+                                                                          → YAML Validator (config/*.yaml)
+                                                                          → Grounded Answer + Disclaimer
+```
+
+- **Pluggable LLM adapter (`rag/llm.py`):** Uses **Google Gemini (`google-genai`, `gemini-2.5-flash`)** when `GEMINI_API_KEY` is configured in `.env`, and falls back cleanly to a deterministic offline client for zero-cost testing.
+- **Hallucination Guardrail (`rag/validator.py`):** Extracts every `₹`/`INR` and `%` claim in the generated answer and cross-checks it against `config/tariffs.yaml` and `config/charges.yaml`, flagging any unverified figure.
+
+---
+
 ## Repository Structure
 
 ```text
 neighborgrid/
 ├── config/          # tariffs.yaml, charges.yaml, scenario.yaml, and loader.py
+├── data/            # Policy & pilot-assumption reference corpus for retrieval
 ├── sim/             # solar.py (pvlib), load.py, network.py (pandapower CIGRE LV)
 ├── market/          # pricing.py, double_auction.py, settlement.py (SQLite ledger)
 ├── agents/          # policy_rag.py, household.py, operator.py, guardian.py
-├── graph/           # state.py (shared contracts) and workflow.py (re-clear loop)
-├── tests/           # Unit and integration test suites (29 passing tests)
+├── rag/             # llm.py, store.py, validator.py, agentic_rag.py
+├── graph/           # state.py, workflow.py, and langgraph_workflow.py
+├── eval/            # metrics.py, baselines.py, scenarios.py
+├── tests/           # Unit and integration test suites (39 passing tests)
 ├── run_stage1.py    # Configuration & shared-state verification runner
 ├── run_stage2.py    # 96-interval solar, load & AC load-flow runner (+ stress test)
 ├── run_stage3.py    # Double auction & SQLite settlement runner
-└── run_stage4.py    # End-to-end 4-agent guarded daily simulation CLI
+├── run_stage4.py    # End-to-end 4-agent guarded daily simulation CLI
+├── run_stage5.py    # Multi-scenario evaluation vs. net/gross/unguarded baselines
+└── run_stage6.py    # Agentic RAG, preference parser & LangGraph interval demo
 ```
 
-*Upcoming modules in the architecture:* `eval/` (comparative baselines and fairness/revenue metrics), `data/` (regulatory PDF corpus for validated Policy RAG), `api/` (FastAPI service layer), and `ui/` (interactive Streamlit dashboard).
+*Upcoming modules in the architecture:* `api/` (FastAPI service layer) and `ui/` (interactive Streamlit dashboard).
 
 ---
 
@@ -104,29 +126,43 @@ python run_stage4.py --weather sunny
 python run_stage4.py --weather sunny --db neighborgrid_ledger.db
 ```
 
-### 3. Run the Automated Test Suite
+### 3. Run Multi-Scenario Evaluation Baselines
+```bash
+python run_stage5.py --weather all
+# Optional: export structured JSON report
+python run_stage5.py --weather all --json eval_results.json
+```
+
+### 4. Run Agentic RAG & LangGraph Demo
+```bash
+# Offline deterministic mode (zero API cost)
+python run_stage6.py
+
+# Live Gemini mode (requires pip install -r requirements-stage6.txt and GEMINI_API_KEY in .env)
+python run_stage6.py --use-llm
+```
+
+### 5. Run the Automated Test Suite
 ```bash
 pytest -q tests
 ```
 
-### Sample Output (Baseline Sunny Day — 10 Households, Seed `20261210`)
-```text
-NeighborGrid Stage 4 guarded workflow completed.
-Weather: sunny | Seed: 20261210 | Intervals: 96
-Intervals -> settled: 44, re-cleared: 0, rejected: 0, no-deal: 52
-Ledger -> trades: 276, traded: 28.204 kWh, weighted avg: INR 5.34/kWh, fees: INR 52.18
-Grid -> max voltage: 1.0032 pu, max loading: 2.77%, violation intervals: 0
-```
+### Verified Evaluation Results (10 Households, Seed `20261210`)
+
+| Scenario | Net Metering Bill | Gross Metering Bill | P2P Guarded Bill | Savings vs. NM | Traded kWh | Self-Consumption | Gini | Violations |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`sunny`** | ₹407.98 | ₹761.51 | **₹270.12** | **+₹137.86** | `28.204` | `47.6% → 68.7%` | `0.371` | `0` |
+| **`cloudy`** | ₹549.26 | ₹902.79 | **₹440.01** | **+₹109.25** | `22.707` | `80.9% → 100.0%` | `0.316` | `0` |
+| **`high_solar`** | ₹357.98 | ₹711.53 | **₹215.42** | **+₹142.56** | `29.064` | `41.5% → 60.5%` | `0.374` | `0` |
 
 ---
 
-## Evaluation Framework & Roadmap
+## Roadmap
 
-NeighborGrid's simulation engine is complete and verified (`29/29` unit and integration tests passing). Planned research extensions include:
+NeighborGrid's simulation engine, multi-scenario evaluation, `LangGraph` workflow wrapper, and self-correcting Agentic RAG pipeline are complete and verified (`39/39` unit and integration tests passing). Planned next extensions include:
 
-- **Comparative Baselines (`eval/`):** Benchmarking P2P + Grid Guardian against (1) net metering only, (2) gross metering, and (3) unguarded P2P across summer sunny, cloudy, and high-solar stress scenarios.
-- **Quantitative Metrics:** Community savings distribution (Gini fairness across low- and high-slab homes), local solar self-consumption, grid violations avoided, and DISCOM revenue impact.
-- **Validated Policy RAG & LLM Edges:** Chroma vector store over TGERC/DERC/UPERC/KERC regulatory orders with strict YAML numerical validation, natural-language owner preference parsing, and exception-only trade explanations.
+- **External Regulatory PDF Corpus & Chroma Backend:** Indexing full TGERC, DERC, UPERC, and KERC PDF orders alongside the built-in reference corpus and YAML validator.
+- **High-Penetration Voltage-Rise Scenario:** Adding a weaker feeder / higher-PV community preset to trigger and visualize real unguarded overvoltage violations.
 - **Interactive Dashboard (`api/`, `ui/`):** FastAPI backend paired with a Streamlit dashboard visualizing feeder bus voltages, live clearing prices, and cumulative savings.
 
 ---
