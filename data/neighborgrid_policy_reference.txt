@@ -1,0 +1,31 @@
+[SOURCE: TGERC Rooftop Solar Regulation 1 of 2025 | STATUS: regulatory]
+Surplus solar export settlement rate in Telangana (FY 2026-27) is INR 2.57/kWh.
+Within a billing month, rooftop solar exports first offset a household's imports 1:1 at the applicable retail tariff slab.
+Only the net leftover surplus export at month end is paid at INR 2.57/kWh.
+
+[SOURCE: TGERC LT-I Domestic Tariff Schedule FY 2026-27 | STATUS: regulatory]
+Domestic consumption slabs for TGSPDCL areas:
+- Category up to 100 units/month: INR 1.95/kWh (first 50 units), INR 3.10/kWh (next 50 units).
+- Category 101-200 units/month: INR 3.40/kWh (first 100 units), INR 4.80/kWh (next 100 units).
+- Category above 200 units/month: INR 5.10/kWh (first 200), INR 7.70/kWh (201-300), INR 9.00/kWh (301-400), INR 9.50/kWh (401-800), INR 10.00/kWh (above 800).
+Fixed charge is INR 10/kW/month and electricity duty is INR 0.06/kWh.
+Low-slab households (below 200 units/month) have low buyer ceilings after P2P fees and rarely buy P2P solar.
+High-slab households (above 300 units/month, marginal rate INR 9.00-10.00/kWh) are natural P2P buyers.
+
+[SOURCE: TGERC FY 2026-27 Time-of-Day Schedule | STATUS: regulatory]
+Time-of-day (ToD) adjustments configured for simulation:
+- Peak hours (06:00-10:00 and 18:00-22:00): +INR 1.50/kWh adjustment.
+- Solar hours (10:00-18:00): -INR 0.50/kWh adjustment.
+
+[SOURCE: Legal Disclaimer - Telangana P2P Status | STATUS: simulation_assumption]
+Telangana does not currently have an active regulatory framework for peer-to-peer (P2P) energy trading.
+All P2P wheeling charges, platform transaction fees, and daily trade caps in NeighborGrid are simulation assumptions modelled on Delhi (DERC), Uttar Pradesh (UPERC), and Karnataka (KERC) pilot frameworks.
+
+[SOURCE: UPERC / DERC Pilot Orders | STATUS: simulation_assumption]
+Wheeling charge assumption: INR 1.01/kWh (derived from UPERC/PVVNL interstate pilot references; exempt within Delhi).
+Platform transaction fee assumption: INR 0.42/kWh inclusive of GST, split equally (50% buyer / 50% seller, i.e., INR 0.21/kWh each side).
+Cross-subsidy surcharge (CSS) and additional surcharge are assumed waived under pilot rules.
+
+[SOURCE: KERC / DERC / UPERC Pilot Frameworks | STATUS: simulation_assumption]
+Daily P2P trade cap assumption: 20% of CUF of installed rooftop PV capacity.
+Under-injection settlement rule: sellers who fail to deliver contracted energy pay the difference between the agreed P2P price and the applicable retail tariff.

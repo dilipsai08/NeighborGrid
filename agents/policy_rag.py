@@ -12,6 +12,9 @@ from typing import Any
 from config.loader import CONFIG_DIR, load_all, validate_charges, validate_scenario, validate_tariffs
 from graph.state import PriceBand
 from market.pricing import build_price_band, daily_trade_cap_kwh, tod_adjustment
+from rag.agentic_rag import AgenticRAG, RAGResponse
+from rag.llm import LLMClient
+from rag.store import DATA_DIR
 
 
 class PolicyTariffAgent:
@@ -77,3 +80,20 @@ class PolicyTariffAgent:
             f"platform_fee={band.platform_fee_inr_per_kwh:.2f} INR/kWh. "
             f"Note: {self.legal_disclaimer}"
         )
+
+    def answer_policy_question(
+        self,
+        question: str,
+        llm: LLMClient | None = None,
+        use_llm: bool | None = False,
+        data_dir: Path = DATA_DIR,
+    ) -> RAGResponse:
+        """Run the self-correcting Agentic RAG pipeline validated against YAML configs."""
+        rag = AgenticRAG(
+            tariffs=self.tariffs,
+            charges=self.charges,
+            llm=llm,
+            use_llm=use_llm,
+            data_dir=data_dir,
+        )
+        return rag.ask(question)
