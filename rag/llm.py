@@ -6,7 +6,7 @@ import os
 from typing import Protocol
 
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class LLMClient(Protocol):
