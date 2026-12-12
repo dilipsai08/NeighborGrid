@@ -1,0 +1,4 @@
+-r requirements-stage6.txt
+fastapi>=0.115.0
+uvicorn>=0.30.0
+httpx>=0.27.0

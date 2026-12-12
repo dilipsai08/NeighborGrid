@@ -41,8 +41,13 @@ Thumbs.db
 .vscode/
 .idea/
 
+# React / Vite frontend
+ui/web/node_modules/
+ui/web/dist/
+
 # Local docs, logs, & planning PDFs (keep READMEs)
 *.md
 !README.md
 !**/README.md
 /*.pdf
+UI_DESIGN_BRIEF.txt

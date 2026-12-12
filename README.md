@@ -95,7 +95,9 @@ neighborgrid/
 ├── rag/             # llm.py, store.py, validator.py, agentic_rag.py
 ├── graph/           # state.py, workflow.py, and langgraph_workflow.py
 ├── eval/            # metrics.py, baselines.py, scenarios.py
-├── tests/           # Unit and integration test suites (39 passing tests)
+├── api/             # FastAPI backend (/health, /config, /simulate, /evaluate, /policy/ask)
+├── ui/web/          # React + Vite monochrome dashboard (Golden Ratio 1.618:1 layout)
+├── tests/           # Unit, integration, and API test suites (42 passing tests)
 ├── run_stage1.py    # Configuration & shared-state verification runner
 ├── run_stage2.py    # 96-interval solar, load & AC load-flow runner (+ stress test)
 ├── run_stage3.py    # Double auction & SQLite settlement runner
@@ -103,8 +105,6 @@ neighborgrid/
 ├── run_stage5.py    # Multi-scenario evaluation vs. net/gross/unguarded baselines
 └── run_stage6.py    # Agentic RAG, preference parser & LangGraph interval demo
 ```
-
-*Upcoming modules in the architecture:* `api/` (FastAPI service layer) and `ui/` (interactive Streamlit dashboard).
 
 ---
 
@@ -142,7 +142,21 @@ python run_stage6.py
 python run_stage6.py --use-llm
 ```
 
-### 5. Run the Automated Test Suite
+### 5. Launch the FastAPI Backend & React Monochrome Dashboard
+```bash
+# Terminal 1 — REST API (interactive Swagger docs at http://127.0.0.1:8000/docs)
+pip install -r requirements-stage7.txt
+uvicorn api.main:app --reload
+
+# Terminal 2 — React + Vite Frontend (http://localhost:5173)
+cd ui/web
+npm install
+npm run dev
+```
+
+For production, `npm run build` outputs a minified bundle with `sourcemap: false` (~79 kB gzipped).
+
+### 6. Run the Automated Test Suite
 ```bash
 pytest -q tests
 ```
@@ -159,11 +173,10 @@ pytest -q tests
 
 ## Roadmap
 
-NeighborGrid's simulation engine, multi-scenario evaluation, `LangGraph` workflow wrapper, and self-correcting Agentic RAG pipeline are complete and verified (`39/39` unit and integration tests passing). Planned next extensions include:
+NeighborGrid's end-to-end stack—simulation engine, evaluation baselines, `LangGraph` workflow wrapper, self-correcting Agentic RAG pipeline, FastAPI backend, and React + Vite monochrome dashboard—is implemented and verified (`42/42` tests passing, production bundle built cleanly). Planned research extensions include:
 
 - **External Regulatory PDF Corpus & Chroma Backend:** Indexing full TGERC, DERC, UPERC, and KERC PDF orders alongside the built-in reference corpus and YAML validator.
 - **High-Penetration Voltage-Rise Scenario:** Adding a weaker feeder / higher-PV community preset to trigger and visualize real unguarded overvoltage violations.
-- **Interactive Dashboard (`api/`, `ui/`):** FastAPI backend paired with a Streamlit dashboard visualizing feeder bus voltages, live clearing prices, and cumulative savings.
 
 ---
 
